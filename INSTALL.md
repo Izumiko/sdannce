@@ -6,27 +6,88 @@ cd sdannce
 ```
 
 ## Environment Setup
-Prepare the runtime environment using Conda:
-```
-conda create --name sdannce python=3.8
 
+### Modern Installation with uv (Recommended)
+
+We recommend using [uv](https://github.com/astral-sh/uv) for fast, reliable Python package management:
+
+```bash
+# Install uv if you haven't already
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Create and activate virtual environment
+uv venv sdannce_env --python 3.13
+source sdannce_env/bin/activate  # On Windows: sdannce_env\Scripts\activate
+
+# Option 1: CPU-only installation
+uv pip install -e .[cpu]
+
+# Option 2: GPU installation
+uv pip install -e .[gpu]
+# Or specific CUDA version
+# For CUDA 13.0:
+uv pip install -e .[cu130]
+# For CUDA 12.8:
+uv pip install -e .[cu128]
+# For CUDA 12.6:
+uv pip install -e .[cu126]
+```
+
+### Alternative: pip with venv
+
+If you prefer using standard pip:
+
+```bash
+# Create virtual environment
+python -m venv sdannce_env
+source sdannce_env/bin/activate  # On Windows: sdannce_env\Scripts\activate
+
+# Option 1: CPU-only installation
+pip install -e .[cpu]
+
+# Option 2: GPU installation
+pip install -e .[gpu]
+# Or specific CUDA version
+# For CUDA 13.0:
+pip install -e .[cu130]
+# For CUDA 12.8:
+pip install -e .[cu128]
+# For CUDA 12.6:
+pip install -e .[cu126]
+```
+
+### Legacy Conda Installation
+
+For backward compatibility, you can still use Conda:
+
+```bash
+# Option 1: Use the provided environment.yml file (recommended)
+conda env create -f environment.yml
 conda activate sdannce
 
-# REPLACEABLE with other workable PyTorch installation
-conda install pytorch=1.9.1 torchvision=0.10.1 cudatoolkit=11.1 cudnn ffmpeg -c pytorch -c nvidia
+# Option 2: Manual installation
+conda create --name sdannce python=3.10
+conda activate sdannce
 
-pip install setuptools==59.5.0
+# Install PyTorch 2.x (choose appropriate CUDA version for your system)
+conda install pytorch torchvision torchaudio pytorch-cuda=12.8 -c pytorch -c nvidia
+# or for CPU-only: conda install pytorch torchvision torchaudio cpuonly -c pytorch
 
 pip install -e .
 ```
 
-The installation was tested on Linux (Ubuntu 16.04, 20.04) with a NVIDIA GPU (Titan V, RTX 3090, A5000, A6000) and Conda version=4.10.3.
+### System Requirements
+- **Python**: 3.10 or higher
+- **PyTorch**: 2.0 or higher (tested with PyTorch 2.5+)
+- **Operating System**: Linux, macOS, Windows
+- **GPU**: NVIDIA GPU with CUDA support (optional, but recommended for training)
 
-The code was tested for Python 3.7-3.8, PyTorch 1.8-1.9.1 (and torchvision that matches the PyTorch installation according to the official instructions https://pytorch.org/get-started/previous-versions/). 
+### CUDA Compatibility
+The installation supports PyTorch 2.x with CUDA 11.8+ or 12.x. Choose the appropriate PyTorch installation command based on your CUDA version.
 
-If you encounter any issues with installing PyTorch (at the step `conda install pytorch=1.9.1 ...`), specifically, using modern versions of Conda, please install with pip instead:
-```
-pip install torch==1.9.1+cu111 torchvision==0.10.1+cu111 -f https://download.pytorch.org/whl/torch_stable.html
-```
-
-Users should be mindful of choosing PyTorch versions compatible with their local CUDA installation. 
+### Troubleshooting
+If you encounter issues with PyTorch installation:
+1. Check your CUDA version: `nvidia-smi`
+2. Visit https://pytorch.org/get-started/locally/ for the latest installation commands
+3. For CPU-only installations, use the CPU-only PyTorch packages
+4. With uv, try: `uv pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124` (adjust CUDA version as needed)

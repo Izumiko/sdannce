@@ -1,0 +1,198 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sdannce"
+version = "0.1.0"
+description = "s-DANNCE: Mapping the landscape of social behavior"
+readme = "README.md"
+license = {text = "CC-BY-4.0"}
+authors = [
+    {name = "Ugne Klibaite", email = "ugne.klibaite@gmail.com"},
+    {name = "Tianqing Li", email = "tianqinglee@gmail.com"},
+    {name = "Diego Aldarondo"},
+    {name = "Jumana F Akoad"},
+    {name = "Bence P Ölveczky"},
+    {name = "Timothy W Dunn"}
+]
+maintainers = [
+    {name = "Tianqing Li", email = "tianqinglee@gmail.com"}
+]
+keywords = ["machine learning", "computer vision", "pose estimation", "animal behavior", "3D tracking"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Creative Commons Attribution 4.0 International",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "six>=1.16.0",
+    "pyyaml>=6.0.0",
+    "imageio>=2.28.0",
+    "imageio-ffmpeg>=0.5.0",
+    "numpy>=2.1.0",
+    "scikit-image>=0.24.0",
+    "matplotlib>=3.7.0",
+    "attrs>=25.0.0",
+    "multiprocess>=0.70.15",
+    "opencv-python>=4.9.0",
+    "tensorboard>=2.17.0",
+    "mat73>=0.65",
+    "psutil>=7.0.0",
+    "tqdm>=4.65.0",
+    "pandas>=2.1.0",
+    "loguru>=0.7.0",
+    "scipy>=1.11.0",
+]
+
+[project.optional-dependencies]
+# CPU-only PyTorch (install with: uv pip install -e .[cpu] or pip install -e .[cpu])
+cpu = ["torch>=2.0.0", "torchvision>=0.15.0"]
+cu126 = ["torch>=2.0.0", "torchvision>=0.15.0"]
+cu128 = ["torch>=2.0.0", "torchvision>=0.15.0"]
+cu130 = ["torch>=2.0.0", "torchvision>=0.15.0"]
+
+[tool.uv.sources]
+torch = [
+    { index = "torch-cpu", extra = "cpu" },
+    { index = "torch-cu126", extra = "cu126" },
+    { index = "torch-cu128", extra = "cu128" },
+    { index = "torch-cu130", extra = "cu130" },
+]
+torchvision = [
+    { index = "torch-cpu", extra = "cpu" },
+    { index = "torch-cu126", extra = "cu126" },
+    { index = "torch-cu128", extra = "cu128" },
+    { index = "torch-cu130", extra = "cu130" },
+]
+
+[[tool.uv.index]]
+name = "torch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+
+[[tool.uv.index]]
+name = "torch-cu126"
+url = "https://download.pytorch.org/whl/cu126" 
+
+[[tool.uv.index]]
+name = "torch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+
+[[tool.uv.index]]
+name = "torch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+
+[project.urls]
+Homepage = "https://github.com/tqxli/sdannce"
+Repository = "https://github.com/tqxli/sdannce"
+Issues = "https://github.com/tqxli/sdannce/issues"
+Changelog = "https://github.com/tqxli/sdannce/blob/main/README.md"
+
+[project.scripts]
+dannce = "dannce.cli:main"
+"dannce-predict-single-batch" = "cluster.multi_gpu:dannce_predict_single_batch"
+"sdannce-predict-single-batch" = "cluster.multi_gpu:sdannce_predict_single_batch"
+"dannce-train-single-batch" = "cluster.grid:dannce_train_single_batch"
+"com-predict-single-batch" = "cluster.multi_gpu:com_predict_single_batch"
+"dannce-inference-sbatch" = "cluster.multi_gpu:submit_inference"
+"dannce-inference" = "cluster.multi_gpu:inference"
+"sdannce-inference" = "cluster.multi_gpu:sdannce_inference"
+
+[tool.setuptools]
+packages = ["dannce", "dannce.engine", "dannce.engine.data", "dannce.engine.models", "dannce.engine.models.posegcn", "dannce.engine.run", "dannce.engine.skeletons", "dannce.engine.trainer", "dannce.engine.utils", "cluster", "common"]
+
+[tool.setuptools.package-data]
+dannce = ["*.yaml"]
+cluster = ["*.yaml", "*.sh", "*.py"]
+common = ["*.png", "*.gif", "*.mp4", "*.md"]
+configs = ["*.yaml"]
+
+[tool.black]
+line-length = 88
+target-version = ['py310']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+line_length = 88
+known_first_party = ["dannce"]
+known_third_party = ["torch", "torchvision", "numpy", "scipy", "matplotlib", "PIL", "opencv", "cv2"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "C4", # flake8-comprehensions
+    "UP", # pyupgrade
+]
+ignore = [
+    "E501",  # line too long, let black handle it
+    "B905",  # zip() without an explicit strict= parameter
+]
+
+[tool.ruff.isort]
+known-first-party = ["dannce"]
+known-third-party = ["torch", "torchvision", "numpy", "scipy", "matplotlib", "PIL", "opencv", "cv2"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = [
+    "dannce.*",
+    "cluster.*",
+    "common.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q --cov=dannce --cov-report=html --cov-report=term-missing"
+testpaths = [
+    "tests",
+]
+filterwarnings = [
+    "error",
+    "ignore::UserWarning",
+    "ignore::DeprecationWarning",
+]
